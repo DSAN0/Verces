@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #1e293b;
+    background-color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* CV Font Family Enforcement */
+.cv-renderer-container,
+.cv-renderer-container * {
+  font-family: var(--cv-font, 'Inter', sans-serif) !important;
+}
+
+/* CV Font Size Scaling (Small / Standard / Large) */
+.cv-renderer-container.cv-size-sm .text-\[9px\] {
+  font-size: 8px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-\[10px\] {
+  font-size: 9px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-\[11px\] {
+  font-size: 10px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-xs {
+  font-size: 11px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-sm {
+  font-size: 12px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-base {
+  font-size: 14px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-lg {
+  font-size: 15px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-xl {
+  font-size: 17px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-2xl,
+.cv-renderer-container.cv-size-sm .sm\:text-2xl {
+  font-size: 20px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-3xl,
+.cv-renderer-container.cv-size-sm .sm\:text-3xl {
+  font-size: 24px !important;
+}
+
+.cv-renderer-container.cv-size-sm .text-4xl,
+.cv-renderer-container.cv-size-sm .sm\:text-4xl {
+  font-size: 28px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-\[9px\] {
+  font-size: 10px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-\[10px\] {
+  font-size: 11px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-\[11px\] {
+  font-size: 12px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-xs {
+  font-size: 13px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-sm {
+  font-size: 15px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-base {
+  font-size: 17px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-lg {
+  font-size: 19px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-xl {
+  font-size: 21px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-2xl,
+.cv-renderer-container.cv-size-lg .sm\:text-2xl {
+  font-size: 26px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-3xl,
+.cv-renderer-container.cv-size-lg .sm\:text-3xl {
+  font-size: 32px !important;
+}
+
+.cv-renderer-container.cv-size-lg .text-4xl,
+.cv-renderer-container.cv-size-lg .sm\:text-4xl {
+  font-size: 38px !important;
+}
+
+/* Prevent items from splitting awkwardly across pages */
+.cv-renderer-container section,
+.cv-renderer-container .cv-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Custom Print Styles for Multi-Page A4 Export */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-reset {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+  }
+
+  .cv-renderer-container {
+    box-shadow: none !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+  }
+}
