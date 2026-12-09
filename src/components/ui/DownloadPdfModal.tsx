@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { Download, Loader2, X, FileText, AlertCircle } from 'lucide-react'
 import { CVData } from '../../types/cv'
 import { CVRenderer } from '../templates/CVRenderer'
-import { downloadElementAsPDF } from '../../services/pdfExport'
 import { TEMPLATES_LIST } from '../../utils/defaults'
 
 interface Props {
@@ -53,6 +52,7 @@ export const DownloadPdfModal: React.FC<Props> = ({ isOpen, cvData, onClose, onD
         await document.fonts.ready
       }
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 150)))
+      const { downloadElementAsPDF } = await import('../../services/pdfExport')
       await downloadElementAsPDF(target, fileName)
       const finalName = fileName.trim().toLowerCase().endsWith('.pdf')
         ? fileName.trim()

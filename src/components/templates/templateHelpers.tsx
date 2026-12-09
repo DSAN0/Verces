@@ -32,6 +32,26 @@ export function formatDateRange(
   return ''
 }
 
+export function toSafeExternalUrl(raw?: string): string | null {
+  if (!raw) return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  // Reject unsafe schemes like javascript:, data:, vbscript:
+  if (/^(?:javascript|data|vbscript|file):/i.test(trimmed)) {
+    return null
+  }
+  const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  try {
+    const parsed = new URL(normalized)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
 export interface NormalizedSkillGroup {
   category: string
   items: string[]
@@ -142,17 +162,20 @@ export function renderCustomSectionBlock(
                   {item.description}
                 </p>
               )}
-              {item.link && (
-                <a
-                  href={item.link.startsWith('http') ? item.link : `https://${item.link}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block mt-1 text-[11px] underline break-all"
-                  style={{ color: variant === 'dark' ? '#93c5fd' : primary }}
-                >
-                  {item.link}
-                </a>
-              )}
+              {(() => {
+                const safeHref = toSafeExternalUrl(item.link)
+                return safeHref ? (
+                  <a
+                    href={safeHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block mt-1 text-[11px] underline break-all"
+                    style={{ color: variant === 'dark' ? '#93c5fd' : primary }}
+                  >
+                    {item.link}
+                  </a>
+                ) : null
+              })()}
             </div>
           )
         })}

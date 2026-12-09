@@ -7,6 +7,7 @@ import {
   getOrderedSectionKeys,
   getSkillGroups,
   renderCustomSectionBlock,
+  toSafeExternalUrl,
 } from './templateHelpers'
 
 interface Props {
@@ -101,8 +102,8 @@ export const AcademicTemplate: React.FC<Props> = ({ data }) => {
                 {proj.technologies && proj.technologies.length > 0 && (
                   <p className="text-slate-500 text-[11px] mt-0.5">Focus areas: {proj.technologies.join(', ')}</p>
                 )}
-                {proj.projectUrl && (
-                  <a href={proj.projectUrl.startsWith('http') ? proj.projectUrl : `https://${proj.projectUrl}`} target="_blank" rel="noreferrer" className="text-[11px] underline font-normal break-all block mt-0.5" style={{ color: primary }}>
+                {toSafeExternalUrl(proj.projectUrl) && (
+                  <a href={toSafeExternalUrl(proj.projectUrl)!} target="_blank" rel="noreferrer" className="text-[11px] underline font-normal break-all block mt-0.5" style={{ color: primary }}>
                     {proj.projectUrl}
                   </a>
                 )}
@@ -124,8 +125,8 @@ export const AcademicTemplate: React.FC<Props> = ({ data }) => {
             <div key={a.id} className="cv-item">
               <div className="font-bold text-slate-900">{a.title}</div>
               {a.description && <div className="text-slate-500 text-[11px] whitespace-pre-line">{a.description}</div>}
-              {a.link && (
-                <a href={a.link.startsWith('http') ? a.link : `https://${a.link}`} target="_blank" rel="noreferrer" className="text-[11px] underline break-all block mt-0.5" style={{ color: primary }}>
+              {toSafeExternalUrl(a.link) && (
+                <a href={toSafeExternalUrl(a.link)!} target="_blank" rel="noreferrer" className="text-[11px] underline break-all block mt-0.5" style={{ color: primary }}>
                   {a.link}
                 </a>
               )}
@@ -167,7 +168,7 @@ export const AcademicTemplate: React.FC<Props> = ({ data }) => {
                 {c.date && <span className="text-slate-500 text-[11px] shrink-0">{formatCVDate(c.date)}</span>}
               </div>
               {c.description && <p className="text-slate-600 text-[11px] mt-0.5 whitespace-pre-line">{c.description}</p>}
-              {c.url && <a href={c.url.startsWith('http') ? c.url : `https://${c.url}`} target="_blank" rel="noreferrer" className="text-[11px] underline" style={{ color: primary }}>{c.url}</a>}
+              {toSafeExternalUrl(c.url) && <a href={toSafeExternalUrl(c.url)!} target="_blank" rel="noreferrer" className="text-[11px] underline" style={{ color: primary }}>{c.url}</a>}
             </div>
           ))}
         </div>

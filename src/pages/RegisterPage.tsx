@@ -41,7 +41,7 @@ export const RegisterPage: React.FC = () => {
     setErrorMessage(null)
 
     try {
-      const res = await ApiService.register({ name, email, password })
+      const res = await ApiService.register({ name, email, password, acceptedTerms })
       localStorage.setItem('smartcv_access_token', res.access)
       localStorage.setItem('smartcv_refresh_token', res.refresh)
       localStorage.setItem('smartcv_user_email', res.user.email)

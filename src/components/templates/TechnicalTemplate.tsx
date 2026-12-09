@@ -8,6 +8,7 @@ import {
   getOrderedSectionKeys,
   getSkillGroups,
   renderCustomSectionBlock,
+  toSafeExternalUrl,
 } from './templateHelpers'
 
 interface Props {
@@ -111,9 +112,9 @@ export const TechnicalTemplate: React.FC<Props> = ({ data }) => {
                     ))}
                   </div>
                 )}
-                {proj.projectUrl && (
+                {toSafeExternalUrl(proj.projectUrl) && (
                   <a
-                    href={proj.projectUrl.startsWith('http') ? proj.projectUrl : `https://${proj.projectUrl}`}
+                    href={toSafeExternalUrl(proj.projectUrl)!}
                     target="_blank"
                     rel="noreferrer"
                     className="text-[11px] underline font-normal break-all block mt-1.5"
@@ -168,8 +169,8 @@ export const TechnicalTemplate: React.FC<Props> = ({ data }) => {
                 {c.date && <span className="text-slate-500 text-[10px] shrink-0">{formatCVDate(c.date)}</span>}
               </div>
               {c.description && <p className="text-slate-600 text-[11px] mt-0.5 whitespace-pre-line">{c.description}</p>}
-              {c.url && (
-                <a href={c.url.startsWith('http') ? c.url : `https://${c.url}`} target="_blank" rel="noreferrer" className="text-[11px] underline" style={{ color: primary }}>
+              {toSafeExternalUrl(c.url) && (
+                <a href={toSafeExternalUrl(c.url)!} target="_blank" rel="noreferrer" className="text-[11px] underline" style={{ color: primary }}>
                   {c.url}
                 </a>
               )}
@@ -206,8 +207,8 @@ export const TechnicalTemplate: React.FC<Props> = ({ data }) => {
               <span className="font-bold text-slate-900">{a.title}</span>
               {a.date && <span className="text-slate-500 text-[11px]"> ({formatCVDate(a.date)})</span>}
               {a.description && <p className="text-slate-600 whitespace-pre-line">{a.description}</p>}
-              {a.link && (
-                <a href={a.link.startsWith('http') ? a.link : `https://${a.link}`} target="_blank" rel="noreferrer" className="text-[11px] underline break-all block mt-0.5" style={{ color: primary }}>
+              {toSafeExternalUrl(a.link) && (
+                <a href={toSafeExternalUrl(a.link)!} target="_blank" rel="noreferrer" className="text-[11px] underline break-all block mt-0.5" style={{ color: primary }}>
                   {a.link}
                 </a>
               )}

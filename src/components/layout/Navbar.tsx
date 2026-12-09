@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FileText, LogOut, LayoutDashboard, PlusCircle, Menu, X } from 'lucide-react'
+import { ApiService } from '../../services/api'
 
 export const Navbar: React.FC = () => {
   const { t } = useTranslation()
@@ -28,14 +29,11 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false)
   }, [location.pathname])
 
-  const handleLogout = () => {
-    localStorage.removeItem('smartcv_access_token')
-    localStorage.removeItem('smartcv_refresh_token')
-    localStorage.removeItem('smartcv_user_email')
+  const handleLogout = async () => {
+    await ApiService.logout()
     setToken(null)
     setUserEmail(null)
     setMobileMenuOpen(false)
-    window.dispatchEvent(new Event('smartcv_auth_change'))
     navigate('/')
   }
 

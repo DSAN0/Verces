@@ -8,6 +8,7 @@ import {
   getOrderedSectionKeys,
   getSkillGroups,
   renderCustomSectionBlock,
+  toSafeExternalUrl,
 } from './templateHelpers'
 
 interface Props {
@@ -111,9 +112,9 @@ export const ClassicProfessional: React.FC<Props> = ({ data }) => {
                     Technologies: {proj.technologies.join(', ')}
                   </p>
                 )}
-                {proj.projectUrl && (
+                {toSafeExternalUrl(proj.projectUrl) && (
                   <a
-                    href={proj.projectUrl.startsWith('http') ? proj.projectUrl : `https://${proj.projectUrl}`}
+                    href={toSafeExternalUrl(proj.projectUrl)!}
                     target="_blank"
                     rel="noreferrer"
                     className="font-normal underline text-[11px] break-all block mt-0.5"
@@ -161,9 +162,9 @@ export const ClassicProfessional: React.FC<Props> = ({ data }) => {
                 {c.date && <span className="text-slate-500 text-[11px] shrink-0 whitespace-nowrap">{formatCVDate(c.date)}</span>}
               </div>
               {c.description && <p className="text-slate-600 mt-0.5 leading-relaxed whitespace-pre-line">{c.description}</p>}
-              {c.url && (
+              {toSafeExternalUrl(c.url) && (
                 <a
-                  href={c.url.startsWith('http') ? c.url : `https://${c.url}`}
+                  href={toSafeExternalUrl(c.url)!}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[11px] underline break-all"
@@ -207,9 +208,9 @@ export const ClassicProfessional: React.FC<Props> = ({ data }) => {
                 {a.date && <span className="text-slate-500 text-[11px] shrink-0 whitespace-nowrap">{formatCVDate(a.date)}</span>}
               </div>
               {a.description && <p className="text-slate-600 mt-0.5 whitespace-pre-line">{a.description}</p>}
-              {a.link && (
+              {toSafeExternalUrl(a.link) && (
                 <a
-                  href={a.link.startsWith('http') ? a.link : `https://${a.link}`}
+                  href={toSafeExternalUrl(a.link)!}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[11px] underline break-all block mt-0.5"

@@ -8,6 +8,7 @@ import {
   getOrderedSectionKeys,
   getSkillGroups,
   renderCustomSectionBlock,
+  toSafeExternalUrl,
 } from './templateHelpers'
 
 interface Props {
@@ -82,9 +83,9 @@ export const ModernCorporate: React.FC<Props> = ({ data }) => {
                 </div>
               )}
               {c.description && <p className="text-[10px] text-slate-300 mt-0.5 whitespace-pre-line">{c.description}</p>}
-              {c.url && (
+              {toSafeExternalUrl(c.url) && (
                 <a
-                  href={c.url.startsWith('http') ? c.url : `https://${c.url}`}
+                  href={toSafeExternalUrl(c.url)!}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[10px] text-blue-300 underline break-all"
@@ -198,9 +199,9 @@ export const ModernCorporate: React.FC<Props> = ({ data }) => {
                     ))}
                   </div>
                 )}
-                {proj.projectUrl && (
+                {toSafeExternalUrl(proj.projectUrl) && (
                   <a
-                    href={proj.projectUrl.startsWith('http') ? proj.projectUrl : `https://${proj.projectUrl}`}
+                    href={toSafeExternalUrl(proj.projectUrl)!}
                     target="_blank"
                     rel="noreferrer"
                     className="text-blue-600 font-normal underline text-[11px] break-all block mt-1"
@@ -227,8 +228,8 @@ export const ModernCorporate: React.FC<Props> = ({ data }) => {
               <span className="font-bold text-slate-900">{ach.title}</span>
               {ach.date && <span className="text-slate-500 text-[11px]"> ({formatCVDate(ach.date)})</span>}
               <p className="text-slate-600 mt-0.5 whitespace-pre-line">{ach.description}</p>
-              {ach.link && (
-                <a href={ach.link.startsWith('http') ? ach.link : `https://${ach.link}`} target="_blank" rel="noreferrer" className="text-blue-600 underline text-[11px] break-all block mt-0.5">
+              {toSafeExternalUrl(ach.link) && (
+                <a href={toSafeExternalUrl(ach.link)!} target="_blank" rel="noreferrer" className="text-blue-600 underline text-[11px] break-all block mt-0.5">
                   {ach.link}
                 </a>
               )}

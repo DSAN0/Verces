@@ -14,11 +14,7 @@ export const ForgotPasswordPage: React.FC = () => {
     setIsLoading(true)
     setErrorMessage(null)
     try {
-      await fetch('http://localhost:8000/api/auth/forgot-password/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
+      await ApiService.forgotPassword(email)
       setIsSubmitted(true)
     } catch (e: any) {
       setErrorMessage(e.message || 'Failed to submit request.')

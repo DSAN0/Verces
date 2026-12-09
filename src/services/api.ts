@@ -1,10 +1,88 @@
-import { CVData, ATSAnalysisResult, JobMatchResult, TemplateId } from '../types/cv'
+import { CVData } from '../types/cv'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '')
 
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('smartcv_access_token')
   return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+function clearAuthTokens() {
+  localStorage.removeItem('smartcv_access_token')
+  localStorage.removeItem('smartcv_refresh_token')
+  localStorage.removeItem('smartcv_user_email')
+  window.dispatchEvent(new Event('smartcv_auth_change'))
+}
+
+async function extractErrorMessage(res: Response, fallback: string): Promise<string> {
+  const err = await res.json().catch(() => ({}))
+  let msg = err.detail || err.message || err.error
+  if (!msg && err && typeof err === 'object') {
+    const firstVal = Object.values(err)[0]
+    if (firstVal !== undefined) {
+      msg = Array.isArray(firstVal) ? firstVal[0] : String(firstVal)
+    }
+  }
+  return msg || fallback
+}
+
+let activeRefreshPromise: Promise<string | null> | null = null
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (activeRefreshPromise) return activeRefreshPromise
+  const refresh = localStorage.getItem('smartcv_refresh_token')
+  if (!refresh) {
+    clearAuthTokens()
+    return null
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh }),
+      })
+      if (!res.ok) {
+        clearAuthTokens()
+        return null
+      }
+      const data = await res.json()
+      if (data.access) {
+        localStorage.setItem('smartcv_access_token', data.access)
+      }
+      if (data.refresh) {
+        localStorage.setItem('smartcv_refresh_token', data.refresh)
+      }
+      return data.access || null
+    } catch {
+      return null
+    } finally {
+      activeRefreshPromise = null
+    }
+  })()
+
+  return activeRefreshPromise
+}
+
+async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const makeRequest = () =>
+    fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        ...(init.headers || {}),
+        ...getAuthHeader(),
+      },
+    })
+
+  let res = await makeRequest()
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken()
+    if (refreshed) {
+      res = await makeRequest()
+    }
+  }
+  return res
 }
 
 export interface AuthResponse {
@@ -20,20 +98,14 @@ export interface AuthResponse {
 
 export const ApiService = {
   // Authentication
-  async register(data: { email: string; password: string; name: string }): Promise<AuthResponse> {
+  async register(data: { email: string; password: string; name: string; acceptedTerms: boolean }): Promise<AuthResponse> {
     const res = await fetch(`${API_BASE_URL}/auth/register/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     })
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      let msg = err.detail || err.message || err.error
-      if (!msg && typeof err === 'object') {
-        const firstVal = Object.values(err)[0]
-        msg = Array.isArray(firstVal) ? firstVal[0] : String(firstVal)
-      }
-      throw new Error(msg || 'Registration failed. Please check your details.')
+      throw new Error(await extractErrorMessage(res, 'Registration failed. Please check your details.'))
     }
     return res.json()
   },
@@ -45,232 +117,107 @@ export const ApiService = {
       body: JSON.stringify(credentials),
     })
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      let msg = err.detail || err.message || err.error
-      if (!msg && typeof err === 'object') {
-        const firstVal = Object.values(err)[0]
-        msg = Array.isArray(firstVal) ? firstVal[0] : String(firstVal)
+      throw new Error(await extractErrorMessage(res, 'Invalid email or password.'))
+    }
+    return res.json()
+  },
+
+  async logout(): Promise<void> {
+    const refresh = localStorage.getItem('smartcv_refresh_token')
+    try {
+      if (refresh && localStorage.getItem('smartcv_access_token')) {
+        await authFetch('/auth/logout/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh }),
+        })
       }
-      throw new Error(msg || 'Invalid email or password.')
+    } catch {
+      // Clear local auth even if server is unreachable
+    } finally {
+      clearAuthTokens()
+    }
+  },
+
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const res = await fetch(`${API_BASE_URL}/auth/forgot-password/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+    if (!res.ok) {
+      throw new Error(await extractErrorMessage(res, 'Failed to submit password reset request.'))
+    }
+    return res.json()
+  },
+
+  async resetPassword(token: string, password: string): Promise<{ message: string }> {
+    const res = await fetch(`${API_BASE_URL}/auth/reset-password/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password }),
+    })
+    if (!res.ok) {
+      throw new Error(await extractErrorMessage(res, 'Failed to reset password.'))
     }
     return res.json()
   },
 
   async getProfile() {
-    const res = await fetch(`${API_BASE_URL}/auth/profile/`, {
-      headers: { ...getAuthHeader() },
-    })
-    if (!res.ok) throw new Error('Failed to load profile')
+    const res = await authFetch('/auth/profile/')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to load profile'))
     return res.json()
-  },
-
-  // Document & Image Parsing
-  async parseDocument(file: File): Promise<{ extractedCV: Partial<CVData>; originalText: string }> {
-    const formData = new FormData()
-    formData.append('file', file)
-    const res = await fetch(`${API_BASE_URL}/documents/parse-document/`, {
-      method: 'POST',
-      body: formData,
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to parse document')
-    }
-    return res.json()
-  },
-
-  async parseImage(file: File): Promise<{
-    extractedCV: Partial<CVData>
-    recommendedTemplate?: TemplateId
-    detectedStyles?: { primaryColor?: string }
-    originalText: string
-  }> {
-    const formData = new FormData()
-    formData.append('image', file)
-    const res = await fetch(`${API_BASE_URL}/documents/parse-image/`, {
-      method: 'POST',
-      body: formData,
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to analyze CV image')
-    }
-    return res.json()
-  },
-
-  // AI Services
-  async extractFromDescription(description: string, targetLanguage: 'en' = 'en'): Promise<Partial<CVData>> {
-    const res = await fetch(`${API_BASE_URL}/ai/extract-description/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ description, targetLanguage }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to process description')
-    }
-    return res.json()
-  },
-
-  async generateSummary(cvData: Partial<CVData>, tone = 'professional'): Promise<{ summary: string }> {
-    const res = await fetch(`${API_BASE_URL}/ai/generate-summary/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData, tone }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to generate summary')
-    }
-    return res.json()
-  },
-
-  async improveContent(
-    section: string,
-    content: string,
-    instruction: 'make_professional' | 'make_concise' | 'fix_grammar' | 'internship_focus' | 'senior_impact'
-  ): Promise<{ improvedText: string }> {
-    const res = await fetch(`${API_BASE_URL}/ai/improve-content/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ section, content, instruction }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to improve content')
-    }
-    return res.json()
-  },
-
-  async suggestSkills(cvData: Partial<CVData>): Promise<{ suggestedSkills: string[] }> {
-    const res = await fetch(`${API_BASE_URL}/ai/suggest-skills/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to suggest skills')
-    }
-    return res.json()
-  },
-
-  async analyzeATS(cvData: CVData): Promise<ATSAnalysisResult> {
-    const res = await fetch(`${API_BASE_URL}/ai/analyze-ats/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to run ATS analysis')
-    }
-    return res.json()
-  },
-
-  async matchJob(cvData: CVData, jobDescription: string): Promise<JobMatchResult> {
-    const res = await fetch(`${API_BASE_URL}/ai/match-job/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData, jobDescription }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to analyze job match')
-    }
-    return res.json()
-  },
-
-  async generateCoverLetter(cvData: CVData, jobDescription: string): Promise<{ coverLetter: string }> {
-    const res = await fetch(`${API_BASE_URL}/ai/generate-cover-letter/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData, jobDescription }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to generate cover letter')
-    }
-    return res.json()
-  },
-
-  async translateCV(cvData: CVData, targetLanguage: 'en'): Promise<CVData> {
-    const res = await fetch(`${API_BASE_URL}/ai/translate-cv/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData, targetLanguage }),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.detail || err.error || 'Failed to translate CV')
-    }
-    return res.json()
-  },
-
-  // Export
-  async exportDOCX(cvData: CVData): Promise<Blob> {
-    const res = await fetch(`${API_BASE_URL}/documents/export-docx/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cvData }),
-    })
-    if (!res.ok) throw new Error('Failed to generate DOCX')
-    return res.blob()
   },
 
   // Registered Cloud CVs
   async getCloudCVs(): Promise<CVData[]> {
-    const res = await fetch(`${API_BASE_URL}/cvs/`, {
-      headers: { ...getAuthHeader() },
-    })
-    if (!res.ok) throw new Error('Failed to fetch CVs')
+    const res = await authFetch('/cvs/')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to fetch CVs'))
     return res.json()
   },
 
   async saveCloudCV(cvData: CVData): Promise<CVData> {
-    const res = await fetch(`${API_BASE_URL}/cvs/`, {
+    const res = await authFetch('/cvs/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cvData),
     })
-    if (!res.ok) throw new Error('Failed to save CV')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to save CV'))
     return res.json()
   },
 
   async updateCloudCV(id: string, cvData: CVData): Promise<CVData> {
-    const res = await fetch(`${API_BASE_URL}/cvs/${id}/`, {
+    const res = await authFetch(`/cvs/${id}/`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cvData),
     })
-    if (!res.ok) throw new Error('Failed to update CV')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to update CV'))
     return res.json()
   },
 
   async duplicateCV(id: string): Promise<CVData> {
-    const res = await fetch(`${API_BASE_URL}/cvs/${id}/duplicate/`, {
+    const res = await authFetch(`/cvs/${id}/duplicate/`, {
       method: 'POST',
-      headers: { ...getAuthHeader() },
     })
-    if (!res.ok) throw new Error('Failed to duplicate CV')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to duplicate CV'))
     return res.json()
   },
 
   async deleteCloudCV(id: string): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/cvs/${id}/`, {
+    const res = await authFetch(`/cvs/${id}/`, {
       method: 'DELETE',
-      headers: { ...getAuthHeader() },
     })
-    if (!res.ok) throw new Error('Failed to delete CV')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to delete CV'))
   },
 
   async claimGuestCV(cvData: CVData): Promise<CVData> {
-    const res = await fetch(`${API_BASE_URL}/cvs/claim/`, {
+    const res = await authFetch('/cvs/claim/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cvData),
     })
-    if (!res.ok) throw new Error('Failed to claim guest CV')
+    if (!res.ok) throw new Error(await extractErrorMessage(res, 'Failed to claim guest CV'))
     return res.json()
   },
 }

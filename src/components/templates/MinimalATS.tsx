@@ -6,6 +6,7 @@ import {
   getOrderedSectionKeys,
   getSkillGroups,
   renderCustomSectionBlock,
+  toSafeExternalUrl,
 } from './templateHelpers'
 
 interface Props {
@@ -102,9 +103,9 @@ export const MinimalATS: React.FC<Props> = ({ data }) => {
                     Tools & Technologies: {proj.technologies.join(', ')}
                   </p>
                 )}
-                {proj.projectUrl && (
+                {toSafeExternalUrl(proj.projectUrl) && (
                   <a
-                    href={proj.projectUrl.startsWith('http') ? proj.projectUrl : `https://${proj.projectUrl}`}
+                    href={toSafeExternalUrl(proj.projectUrl)!}
                     target="_blank"
                     rel="noreferrer"
                     className="underline text-[11px] font-normal text-gray-800 break-all block mt-0.5"
@@ -163,8 +164,8 @@ export const MinimalATS: React.FC<Props> = ({ data }) => {
               <span className="font-bold">{a.title}</span>
               {a.date && <span> ({formatCVDate(a.date)})</span>}
               {a.description && <p className="whitespace-pre-line">{a.description}</p>}
-              {a.link && (
-                <a href={a.link.startsWith('http') ? a.link : `https://${a.link}`} target="_blank" rel="noreferrer" className="underline text-[11px] break-all block mt-0.5">
+              {toSafeExternalUrl(a.link) && (
+                <a href={toSafeExternalUrl(a.link)!} target="_blank" rel="noreferrer" className="underline text-[11px] break-all block mt-0.5">
                   {a.link}
                 </a>
               )}

@@ -8,6 +8,7 @@ import {
   getOrderedSectionKeys,
   getSkillGroups,
   renderCustomSectionBlock,
+  toSafeExternalUrl,
 } from './templateHelpers'
 
 interface Props {
@@ -131,9 +132,9 @@ export const InternshipTemplate: React.FC<Props> = ({ data }) => {
                     ))}
                   </div>
                 )}
-                {proj.projectUrl && (
+                {toSafeExternalUrl(proj.projectUrl) && (
                   <a
-                    href={proj.projectUrl.startsWith('http') ? proj.projectUrl : `https://${proj.projectUrl}`}
+                    href={toSafeExternalUrl(proj.projectUrl)!}
                     target="_blank"
                     rel="noreferrer"
                     className="text-indigo-600 font-normal underline text-[11px] break-all block mt-1.5"
@@ -185,8 +186,8 @@ export const InternshipTemplate: React.FC<Props> = ({ data }) => {
             <div key={a.id} className="cv-item">
               <div className="font-bold text-slate-900">{a.title}</div>
               {a.description && <p className="text-slate-600 whitespace-pre-line">{a.description}</p>}
-              {a.link && (
-                <a href={a.link.startsWith('http') ? a.link : `https://${a.link}`} target="_blank" rel="noreferrer" className="text-indigo-600 underline text-[11px] break-all block mt-0.5">
+              {toSafeExternalUrl(a.link) && (
+                <a href={toSafeExternalUrl(a.link)!} target="_blank" rel="noreferrer" className="text-indigo-600 underline text-[11px] break-all block mt-0.5">
                   {a.link}
                 </a>
               )}
