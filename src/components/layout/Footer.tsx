@@ -14,12 +14,12 @@ export const Footer: React.FC = () => {
                 <FileText className="w-4 h-4" />
               </div>
               <span className="text-base font-extrabold text-white tracking-tight">
-                Smart<span className="text-indigo-400">CV</span>
+                Ver<span className="text-indigo-400">ces</span>
               </span>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed">
-              Your Career. Your Story. Your Professional CV.
-              Empowering students, fresh graduates, and seasoned professionals with 100% free online CV creation.
+              Your Career. Your Story.
+              Empowering students, fresh graduates, and seasoned professionals with online CV creation.
             </p>
             <div className="flex items-center gap-2 text-[11px] text-emerald-400">
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -65,8 +65,8 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} SmartCV. All rights reserved. Free for everyone.</p>
+        <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-slate-500 text-center sm:text-left">
+          <p>© {new Date().getFullYear()} Verces. All rights reserved.</p>
           <p className="flex items-center gap-1">
             Built with <Heart className="w-3.5 h-3.5 text-red-500 inline fill-red-500" /> for job seekers & graduates worldwide.
           </p>

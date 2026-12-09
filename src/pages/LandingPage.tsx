@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
-  FileText,
   Edit3,
   CheckCircle2,
   Palette,
@@ -55,26 +54,20 @@ export const LandingPage: React.FC = () => {
   ]
 
   return (
-    <div className="space-y-20 pb-20 overflow-hidden">
+    <div className="space-y-14 sm:space-y-20 pb-16 sm:pb-20 overflow-hidden">
       {/* Hero Section */}
-      <section className="relative pt-12 pb-16 lg:pt-20 lg:pb-24">
+      <section className="relative pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24">
         {/* Background Gradients */}
         <div className="absolute inset-0 -z-10 flex justify-center overflow-hidden">
           <div className="w-[800px] h-[400px] bg-gradient-to-tr from-indigo-200/40 via-purple-200/30 to-blue-200/40 blur-3xl rounded-full transform -translate-y-1/2" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-sm mb-6">
-            <FileText className="w-3.5 h-3.5 text-indigo-600" />
-            <span>{t('hero.badge')}</span>
-          </div>
-
           {/* Heading */}
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
             {t('hero.title')}{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600">
-              SmartCV
+              Verces
             </span>
           </h1>
 
@@ -125,17 +118,17 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Live Interactive Preview Teaser */}
-        <div className="mt-12 max-w-4xl mx-auto px-4">
-          <div className="relative rounded-2xl p-2 bg-slate-900/5 shadow-2xl border border-slate-200/80 backdrop-blur">
-            <div className="bg-slate-100 rounded-xl p-4 sm:p-6 overflow-hidden max-h-[500px] flex justify-center">
-              <div className="transform scale-[0.68] sm:scale-[0.78] origin-top shadow-xl rounded-lg overflow-hidden pointer-events-none">
+        <div className="mt-10 sm:mt-12 max-w-4xl mx-auto px-3 sm:px-4">
+          <div className="relative rounded-2xl p-1.5 sm:p-2 bg-slate-900/5 shadow-2xl border border-slate-200/80 backdrop-blur">
+            <div className="bg-slate-100 rounded-xl p-2 sm:p-6 overflow-hidden h-[320px] sm:h-[460px] flex justify-center items-start">
+              <div className="transform scale-[0.36] sm:scale-[0.68] md:scale-[0.78] origin-top shadow-xl rounded-lg overflow-hidden pointer-events-none shrink-0">
                 <CVRenderer data={SAMPLE_CV_EN} />
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-6 flex justify-center">
+            <div className="absolute inset-x-0 bottom-4 sm:bottom-6 flex justify-center">
               <Link
                 to="/editor"
-                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-slate-900/90 hover:bg-slate-900 backdrop-blur shadow-lg flex items-center gap-2 transition-transform hover:scale-105"
+                className="px-5 sm:px-6 py-2.5 rounded-full text-xs font-bold text-white bg-slate-900/90 hover:bg-slate-900 backdrop-blur shadow-lg flex items-center gap-2 transition-transform hover:scale-105"
               >
                 <span>Open Live CV Editor</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -211,7 +204,7 @@ export const LandingPage: React.FC = () => {
               Engineered for Real Career Success
             </h2>
             <p className="text-sm text-slate-400 mt-3 leading-relaxed">
-              SmartCV makes professional CV creation fast and effortless with an intuitive live editor and clean templates.
+              Verces makes professional CV creation fast and effortless with an intuitive live editor and clean templates.
             </p>
           </div>
 
@@ -273,8 +266,8 @@ export const LandingPage: React.FC = () => {
                   A4 Ready
                 </span>
               </div>
-              <div className="bg-slate-50 p-4 flex justify-center h-48 overflow-hidden items-start">
-                <div className="transform scale-[0.4] origin-top pointer-events-none">
+              <div className="bg-slate-50 p-3 sm:p-4 flex justify-center h-44 sm:h-48 overflow-hidden items-start">
+                <div className="transform scale-[0.35] sm:scale-[0.4] origin-top pointer-events-none shrink-0">
                   <CVRenderer data={{ ...SAMPLE_CV_EN, templateId: template.id }} />
                 </div>
               </div>

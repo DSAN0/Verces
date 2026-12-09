@@ -28,7 +28,7 @@ export const TemplatesPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
         <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
@@ -80,8 +80,8 @@ export const TemplatesPage: React.FC = () => {
             </div>
 
             {/* Document Preview Box */}
-            <div className="bg-slate-100 p-4 flex justify-center h-64 overflow-hidden items-start border-b border-slate-100">
-              <div className="transform scale-[0.45] origin-top pointer-events-none shadow-md">
+            <div className="bg-slate-100 p-3 sm:p-4 flex justify-center h-56 sm:h-64 overflow-hidden items-start border-b border-slate-100">
+              <div className="transform scale-[0.36] sm:scale-[0.45] origin-top pointer-events-none shadow-md shrink-0">
                 <CVRenderer data={{ ...SAMPLE_CV_EN, templateId: template.id }} />
               </div>
             </div>

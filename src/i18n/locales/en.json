@@ -17,9 +17,8 @@
     "cloudSaved": "Saved to Cloud"
   },
   "hero": {
-    "badge": "100% Free • No Sign-up Required • Live A4 Preview",
     "title": "Create Your Professional CV with",
-    "tagline": "Your Career. Your Story. Your Professional CV.",
+    "tagline": "Your Career. Your Story.",
     "subtitle": "Build your CV step-by-step in our Live CV Editor, choose from 10 professional templates, and download free PDF files in minutes.",
     "primaryCta": "Open Live CV Editor",
     "secondaryCta": "Explore Templates",
@@ -123,7 +122,7 @@
     "download": "Download Cover Letter"
   },
   "auth": {
-    "loginTitle": "Welcome Back to SmartCV",
+    "loginTitle": "Welcome Back to Verces",
     "registerTitle": "Create Your Free Account",
     "haveAccount": "Already have an account?",
     "noAccount": "Don't have an account?",

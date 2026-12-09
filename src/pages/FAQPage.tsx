@@ -6,8 +6,8 @@ export const FAQPage: React.FC = () => {
 
   const faqs = [
     {
-      q: 'Is SmartCV genuinely 100% free?',
-      a: 'Yes, absolutely! SmartCV is completely free for everyone. There are zero subscription plans, paid templates, hidden paywalls, or download restrictions. All 10 templates and PDF downloads are 100% free.',
+      q: 'Is Verces genuinely 100% free?',
+      a: 'Yes, absolutely! Verces is completely free for everyone. There are zero subscription plans, paid templates, hidden paywalls, or download restrictions. All 10 templates and PDF downloads are 100% free.',
     },
     {
       q: 'Do I need to register or log in to create and download my CV?',

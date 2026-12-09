@@ -94,10 +94,10 @@ export const DashboardPage: React.FC = () => {
           <p className="text-xs text-slate-500 mt-0.5">Manage your saved CV documents and cloud versions.</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           <Link
             to="/create"
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/30 transition-all hover:scale-105"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/30 transition-all hover:scale-105"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Create New CV</span>
@@ -190,9 +190,9 @@ export const DashboardPage: React.FC = () => {
                 {/* Document Preview Snapshot */}
                 <div
                   onClick={() => handleEditCV(cv)}
-                  className="bg-slate-100 p-3 flex justify-center h-48 overflow-hidden items-start cursor-pointer hover:bg-slate-200/50 transition-colors"
+                  className="bg-slate-100 p-3 flex justify-center h-44 sm:h-48 overflow-hidden items-start cursor-pointer hover:bg-slate-200/50 transition-colors"
                 >
-                  <div className="transform scale-[0.38] origin-top pointer-events-none shadow">
+                  <div className="transform scale-[0.34] sm:scale-[0.38] origin-top pointer-events-none shadow shrink-0">
                     <CVRenderer data={cv} />
                   </div>
                 </div>
